@@ -13,11 +13,14 @@ import {Nocturne} from './Nocturne';
 import {Wedding} from './Wedding';
 import {Festive} from './Festive';
 import {NewYear} from './NewYear';
+import {isOccasion} from '../shared/occasions';
+import {Occasion} from './Occasion';
 import {Childhood} from './Childhood';
 import {Vows} from './Vows';
 import {CelebrationOrnament} from './CelebrationOrnament';
 import {WatercolorPalette,useWatercolorColor} from './WatercolorPalette';
 export function Birthday(props:BirthdayInput){
+ if(isOccasion(props.templateId))return <Occasion id={props.templateId} input={props}/>;
  if(props.templateId==='minuit')return <NewYear {...props}/>;
  if(props.templateId==='jardin-mariage')return <Wedding {...props}/>;
  if(props.templateId==='sceau-voeux')return <Vows {...props}/>;

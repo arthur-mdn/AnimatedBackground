@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {isOccasion,occasionDefaults,occasionIds,occasions} from './occasions';
 import {gardenPaletteIds} from './garden';
 import {childhoodPaletteIds} from './childhood';
 import {fireworksPaletteIds,heartsPaletteIds} from './festive';
@@ -7,13 +8,18 @@ import {isWeddingDate,weddingNames} from './wedding';
 import {ornamentIds} from './ornaments';
 import {nocturnePaletteIds} from './nocturne';
 const oneLine=(maximum:number,label:string)=>z.string().trim().max(maximum,`${label} est limitée à ${maximum} caractères.`).refine(s=>!/[\r\n]/.test(s),`${label} doit tenir sur une seule ligne.`);
-export const templateIds=['rose-poudre','bleu-minuit','ballon-enfance','feux-artifice','coeurs-aquarelle','jardin-mariage','sceau-voeux','minuit'] as const;
+export const templateIds=['rose-poudre','bleu-minuit','ballon-enfance','feux-artifice','coeurs-aquarelle','jardin-mariage','sceau-voeux','minuit',...occasionIds] as const;
 export type TemplateId=typeof templateIds[number];
 export const isWeddingTemplate=(id:TemplateId)=>id==='jardin-mariage'||id==='sceau-voeux';
 const newYearDefaults={year:'2027',newYearMessage:'Bonne et heureuse année',newYearPalette:'or'} as const;
 export const isValidYear=(year:string)=>/^[1-9]\d{3}$/.test(year);
 export const inputSchema = z.object({
   templateId:z.enum(templateIds),
+  occasionSettings:z.partialRecord(z.enum(occasionIds),z.object({
+   title:oneLine(60,'La ligne principale'),
+   subtitle:oneLine(80,'La seconde ligne'),
+   palette:z.number().int().nonnegative()
+  })).default({}),
   year:z.string().default(newYearDefaults.year),
   newYearMessage:oneLine(60,'La ligne de vœux').default(newYearDefaults.newYearMessage),
   newYearPalette:z.enum(fireworksPaletteIds).default(newYearDefaults.newYearPalette),
@@ -38,7 +44,14 @@ export const inputSchema = z.object({
   messageLine2:oneLine(60,'La ligne 2'),
   durationSeconds:z.number().int().min(30).max(180)
 }).superRefine((input,ctx)=>{
- if(input.templateId==='minuit'){
+ for(const id of occasionIds){
+  const settings=input.occasionSettings[id];
+  if(settings&&settings.palette>=occasions[id].palettes.length)ctx.addIssue({code:'custom',path:['occasionSettings',id,'palette'],message:'Choisissez une palette valide.'});
+ }
+ if(isOccasion(input.templateId)){
+  const settings=input.occasionSettings[input.templateId]??occasionDefaults(input.templateId);
+  if(!settings.title&&!settings.subtitle)ctx.addIssue({code:'custom',path:['occasionSettings',input.templateId],message:'Renseignez au moins une ligne de texte.'});
+ }else if(input.templateId==='minuit'){
   if(!isValidYear(input.year))ctx.addIssue({code:'custom',path:['year'],message:'Saisissez une année à quatre chiffres.'});
  }else if(isWeddingTemplate(input.templateId)){
   if(!input.brideName)ctx.addIssue({code:'custom',path:['brideName'],message:'Saisissez le prénom de la mariée.'});
@@ -50,7 +63,7 @@ export const inputSchema = z.object({
  }
 }).transform(input=>({...input,age:Number.isFinite(input.age)?input.age:50}));
 export type BirthdayInput=z.infer<typeof inputSchema>;
-export const defaults:BirthdayInput={...newYearDefaults,templateId:'rose-poudre',firstName:'Prénom',age:50,brideName:'Prénom',groomName:'Prénom',reverseNames:false,weddingDate:'',gardenPalette:'ivoire',childhoodPalette:'ciel',vowsPalette:'or',fireworksPalette:'or',heartsPalette:'rose',weddingMessage:'',showGoldNuggets:true,ornament:'heart',watercolorColor:'#CF7E7F',nocturnePalette:'bleu-nuit',nocturneColor:'#20366F',messageLine1:'Joyeux',messageLine2:'Anniversaire',durationSeconds:45};
+export const defaults:BirthdayInput={...newYearDefaults,occasionSettings:{},templateId:'rose-poudre',firstName:'Prénom',age:50,brideName:'Prénom',groomName:'Prénom',reverseNames:false,weddingDate:'',gardenPalette:'ivoire',childhoodPalette:'ciel',vowsPalette:'or',fireworksPalette:'or',heartsPalette:'rose',weddingMessage:'',showGoldNuggets:true,ornament:'heart',watercolorColor:'#CF7E7F',nocturnePalette:'bleu-nuit',nocturneColor:'#20366F',messageLine1:'Joyeux',messageLine2:'Anniversaire',durationSeconds:45};
 export const VIDEO={width:1920,height:1080,fps:30} as const;
 export const templates=[
  {id:'rose-poudre',category:'birthday',name:'Aquarelle',description:'Encre, éclats & couleurs au choix'},
@@ -61,10 +74,13 @@ export const templates=[
  {id:'jardin-mariage',category:'wedding',name:'Jardin',description:'Feuillage animé & colombe'},
  {id:'sceau-voeux',category:'wedding',name:'Vœux',description:'Enveloppe, cachet de cire & calligraphie'},
  {id:'minuit',category:'new-year',name:'Minuit',description:'Feux d’artifice & année métallisée'},
+ ...occasionIds.map(id=>({id,category:id,name:occasions[id].name,description:occasions[id].description})),
 ] as const;
+export type EventCategory=typeof templates[number]['category'];
 function safeName(value:string){return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'invite';}
 const birthdaySlug:Record<string,string>={'rose-poudre':'aquarelle','bleu-minuit':'nocturne','ballon-enfance':'enfance','feux-artifice':'eclats','coeurs-aquarelle':'tendresse'};
 export function filename(p:BirthdayInput){
+ if(isOccasion(p.templateId))return `${p.templateId}_${p.durationSeconds}s.mp4`;
  if(p.templateId==='minuit')return `nouvel_an_${p.year}_${p.durationSeconds}s.mp4`;
  if(isWeddingTemplate(p.templateId))return `mariage_${weddingNames(p).map(safeName).join('-')}_${p.weddingDate}_${p.durationSeconds}s.mp4`;
  return `anniversaire_${safeName(p.firstName)}_${p.age}ans_${birthdaySlug[p.templateId]??p.templateId}_${p.durationSeconds}s.mp4`;

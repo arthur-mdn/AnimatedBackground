@@ -2,11 +2,11 @@
 
 **Des vidéos personnalisées pour habiller vos événements sur grand écran.**
 
-Créez gratuitement un fond animé pour un anniversaire, un mariage ou le Nouvel An. Choisissez une ambiance, personnalisez les textes et les couleurs, puis téléchargez votre vidéo. Diffusez-la en boucle sur un écran ou un vidéoprojecteur pour accompagner votre événement.
+Créez gratuitement un fond animé pour un anniversaire, un mariage, une fête ou un message d’accueil. Choisissez une ambiance, personnalisez les textes et les couleurs, puis téléchargez votre vidéo. Diffusez-la en boucle sur un écran ou un vidéoprojecteur pour accompagner votre événement.
 
 [Créer une vidéo](https://animatedbackground.privateevents.fr/) · [Code source](https://github.com/arthur-mdn/AnimatedBackground)
 
-## Huit modèles pour les anniversaires, les mariages et le Nouvel An
+## Quatorze modèles pour vos événements
 
 | Modèle | Ambiance | Personnalisation |
 | --- | --- | --- |
@@ -18,6 +18,14 @@ Créez gratuitement un fond animé pour un anniversaire, un mariage ou le Nouvel
 | **Jardin** | Feuillage animé, colombe et prénoms qui se dessinent. | Deux prénoms, ordre d’affichage inversable, date, phrase facultative et six palettes claires. |
 | **Vœux** | Enveloppe animée et cachet de cire. | Deux prénoms, ordre d’affichage, date, phrase facultative et palettes. |
 | **Minuit** | Vœux manuscrits, année métallisée et feux d’artifice. | Année, message facultatif et quatre palettes. |
+| **Halloween** | Citrouilles lumineuses et chauves-souris au clair de lune. | Deux lignes de texte et trois palettes. |
+| **Pâques** | Œufs décorés dans une prairie fleurie. | Deux lignes de texte et trois palettes. |
+| **Noël** | Boules de Noël suspendues et flocons de neige. | Deux lignes de texte et trois palettes. |
+| **Bienvenue** | Cadre doré et feuillage animé. | Deux lignes de texte et six palettes. |
+| **Félicitations** | Feux d’artifice et étoiles. | Deux lignes de texte et quatre palettes. |
+| **Message libre** | Ondulations lumineuses sur fond sombre. | Deux lignes de texte et quatre palettes. |
+
+Le chevron à droite de **Nouvel An** ouvre les six derniers modèles. Saisissez une ou deux lignes de texte. Une ligne seule se centre automatiquement.
 
 L’aperçu animé permet de vérifier votre composition avant l’export. La durée est de **45 secondes par défaut**, ajustable de **30 secondes à 3 minutes**. L’entrée et la sortie sont conçues pour une lecture en boucle.
 

@@ -101,7 +101,7 @@ function Year({year,frame,total,hasMessage}:{year:string;frame:number;total:numb
   <g fontFamily="Portrait, Georgia, serif" fontWeight="700" fontSize="400" textAnchor="middle">
    {Array.from(year,(digit,i)=>{
     const progress=yearDigitProgress(frame,total,i,hasMessage);
-    const x=960+(i-1.5)*254;
+    const x=960+(i-(year.length-1)/2)*254;
     return <g key={i} transform={`translate(0 ${baseline+48*(1-progress)})`} opacity={progress}>
      <text x={x+3} y="7" stroke={palette.shadow} strokeWidth="2" fill={palette.shadow}>{digit}</text>
      <text x={x} fill="url(#year-metal)" stroke={palette.light} strokeWidth="2">{digit}</text>
