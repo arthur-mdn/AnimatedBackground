@@ -72,7 +72,9 @@ npm run dev
 - `npm run build` vérifie les types et produit le site statique. `npm start` permet de tester cette version localement.
 - `npm run assets:client` régénère les textures WebP et les images de l’oiseau avec FFmpeg. Ces ressources sont déjà incluses dans le dépôt.
 
-Le lecteur et l’export partagent les mêmes compositions React et Remotion. Pendant la partie centrale de la boucle, le navigateur réutilise une image transparente des textes fixes en pleine résolution. Le décor continue de bouger. Sur WebKit, certains décors sont calculés à demi-résolution pour limiter la mémoire utilisée.
+Le lecteur et l’export partagent les mêmes compositions React et Remotion. Le navigateur réutilise les textes fixes en pleine résolution au centre de la boucle et recalcule les mouvements du décor à chaque image.
+
+Pour Aquarelle, WebGL 2 applique les déformations et la diffusion de l’encre sur le processeur graphique. Si ce traitement est indisponible, l’export reprend le rendu SVG dans le navigateur. Les autres modèles dessinent leur décor SVG dans un canvas séparé, sauf sur WebKit qui conserve son traitement adapté à la mémoire disponible. Sur WebKit, certains décors sont calculés à demi-résolution. Le MP4 reste en Full HD à 30 images/s.
 
 ## Licences et crédits
 

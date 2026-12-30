@@ -1,3 +1,4 @@
+import {Backdrop} from './Backdrop';
 import {useGardenColor} from './GardenPalette';
 import {smooth} from './timing';
 import {useClientRendering,useClientRasterScale} from './ClientRendering';
@@ -45,7 +46,7 @@ function Twig({phase,time,index,angle,x,y,scale=1}:{phase:number;time:number;ind
 // Without a timeline the model card shows the fully opened foliage.
 export function WeddingFoliage({phase=0,time=Infinity,compact=false}:{phase?:number;time?:number;compact?:boolean}){
  const color=useGardenColor(),lightweight=useLightweightPreview(),clientRendering=useClientRendering(),rasterScale=useClientRasterScale();
- return <svg data-client-raster={clientRendering?'foliage':undefined} viewBox={`0 0 ${compact?1080:1920} 1080`} width={clientRendering?1920*rasterScale:'100%'} height={clientRendering?1080*rasterScale:'100%'} preserveAspectRatio="xMidYMid slice" style={{position:'absolute',inset:0,transform:rasterScale===1?undefined:`scale(${1/rasterScale})`,transformOrigin:'top left'}} aria-hidden="true">
+ return <Backdrop><svg data-client-raster={clientRendering?'foliage':undefined} viewBox={`0 0 ${compact?1080:1920} 1080`} width={clientRendering?1920*rasterScale:'100%'} height={clientRendering?1080*rasterScale:'100%'} preserveAspectRatio="xMidYMid slice" style={{position:'absolute',inset:0,transform:rasterScale===1?undefined:`scale(${1/rasterScale})`,transformOrigin:'top left'}} aria-hidden="true">
  <defs>
  {[['#bbc9a8','#6e916a'],['#d0d9bc','#819e78'],['#a6bd91','#587b57']].map(([light,dark],i)=><linearGradient key={i} id={`wedding-leaf-${i}`} x1="0" y1="0" x2="1" y2=".8"><stop stopColor={color(light)}/><stop offset=".52" stopColor={color(dark)}/><stop offset="1" stopColor={color("#d8dfc6")}/></linearGradient>)}
  <filter id="wedding-leaf-soft" x="-10%" y="-10%" width="120%" height="120%">{!clientRendering&&<><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="18" result="leaf-grain"/><feDisplacementMap in="SourceGraphic" in2="leaf-grain" scale="2.5" xChannelSelector="R" yChannelSelector="G"/></>}<feGaussianBlur stdDeviation=".35"/></filter>
@@ -58,5 +59,5 @@ export function WeddingFoliage({phase=0,time=Infinity,compact=false}:{phase?:num
    <Twig x={132} y={-36} angle={-4} index={3} phase={phase+(bottom?1.1:0)} time={time} scale={.9}/>
   </g>
  </g>)}
- </svg>;
+ </svg></Backdrop>;
 }

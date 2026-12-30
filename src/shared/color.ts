@@ -5,6 +5,7 @@ export function hexHsl(hex:string){
 }
 export function cssRGB(tone:string){
  if(tone.startsWith('#'))return [1,3,5].map(i=>parseInt(tone.slice(i,i+2),16)/255);
+ if(tone.startsWith('rgb('))return tone.match(/[\d.]+/g)!.slice(0,3).map(v=>Number(v)/255);
  const [h,s,l]=tone.match(/[\d.]+/g)!.map(Number),sat=s/100,light=l/100,a=sat*Math.min(light,1-light);
  return [0,8,4].map(n=>{const k=(n+h/30)%12;return light-a*Math.max(-1,Math.min(k-3,9-k,1));});
 }

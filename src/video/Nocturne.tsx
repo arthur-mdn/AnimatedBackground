@@ -1,3 +1,4 @@
+import {Backdrop} from './Backdrop';
 import type {ReactNode} from 'react';
 import {ClientNocturneAge} from './ClientNocturneAge';
 import {cssRGB} from '../shared/color';
@@ -5,7 +6,7 @@ import {NocturnePalette,useNocturneColor,useNocturnePalette,useNocturneSettings}
 import {useEffect,useState} from 'react';
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,useDelayRender,staticFile} from 'remotion';
 import type {BirthdayInput} from '../shared/config';
-import {useForegroundOnly,HeldForeground,useClientRendering,useClientRasterScale} from './ClientRendering';
+import {useForegroundOnly,HeldForeground,useClientRendering,useClientRasterScale,useVideoAsset} from './ClientRendering';
 import {Fonts} from './Fonts';
 import {TypingText} from './TypingText';
 import {cycle,reveal} from './timing';
@@ -16,8 +17,10 @@ const seed=(i:number)=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math
 export function NocturneBackdrop({phase=0,cover=false,children}:{phase?:number;cover?:boolean;children?:ReactNode}){
  const color=useNocturneColor(),paletteId=useNocturnePalette(),clientRendering=useClientRendering(),rasterScale=useClientRasterScale();
  const palette=useNocturneSettings(),lightweight=useLightweightPreview();
+ const font=useVideoAsset('fonts/alex-brush-latin-400-normal.woff2');
  const [red,green,blue]=paletteId==='bleu-nuit'?[.42,.52,.72]:cssRGB(color('#6b85b8'));
- return <svg data-client-raster={clientRendering?'night':undefined} viewBox="0 0 1920 1080" preserveAspectRatio={cover?'xMidYMid slice':'xMidYMid meet'} width={clientRendering?1920*rasterScale:'100%'} height={clientRendering?1080*rasterScale:'100%'} style={{position:'absolute',inset:0,transform:rasterScale===1?undefined:`scale(${1/rasterScale})`,transformOrigin:'top left'}} aria-hidden="true">
+ return <Backdrop><svg data-client-raster={clientRendering?'night':undefined} viewBox="0 0 1920 1080" preserveAspectRatio={cover?'xMidYMid slice':'xMidYMid meet'} width={clientRendering?1920*rasterScale:'100%'} height={clientRendering?1080*rasterScale:'100%'} style={{position:'absolute',inset:0,transform:rasterScale===1?undefined:`scale(${1/rasterScale})`,transformOrigin:'top left'}} aria-hidden="true">
+ {clientRendering&&rasterScale===1&&<style>{`@font-face{font-family:Celebration;src:url("${font}") format("woff2");font-weight:400}`}</style>}
  <defs>
  <radialGradient id="night-sky"><stop stopColor={color('#182d69')}/><stop offset=".55" stopColor={color('#0b153b')}/><stop offset="1" stopColor={color('#030717')}/></radialGradient>
  <linearGradient id="night-beam" x1="0" y1="0" x2="1" y2="0"><stop stopColor={color('#81b8ff')} stopOpacity="0"/><stop offset=".2" stopColor={color('#81b8ff')} stopOpacity=".08"/><stop offset=".5" stopColor={color('#a0cfff')} stopOpacity=".36"/><stop offset=".8" stopColor={color('#81b8ff')} stopOpacity=".08"/><stop offset="1" stopColor={color('#81b8ff')} stopOpacity="0"/></linearGradient>
@@ -63,7 +66,7 @@ export function NocturneBackdrop({phase=0,cover=false,children}:{phase?:number;c
  {[1,3,4,5].map(i=>{const x=90+seed(i+50)*1740,y=210+seed(i+70)*600;return <g key={i} transform={`translate(${x+Math.sin(phase+i)*14} ${y+Math.cos(phase+i*.7)*18}) rotate(${Math.sin(phase+i)*9-12}) scale(${.48+seed(i+90)*.65})`} opacity={.14+seed(i+110)*.35} fill={color('#b9d8ff')} color={color('#b9d8ff')}><use href="#night-note"/></g>;})}
  {Array.from({length:36},(_,i)=>{const x=seed(i+950)*1920,y=620+seed(i+1200)*460;return <circle key={i} cx={x+Math.sin(phase+i)*12} cy={y+Math.cos(phase+i)*15} r={2+seed(i+990)*8} fill={color('#a9c7ff')} opacity={.025+seed(i+1300)*.07}/>;})}
  {Array.from({length:8},(_,i)=>{const x=100+seed(i+1400)*1720,y=100+seed(i+1500)*850,a=.15+.45*Math.pow(.5+.5*Math.sin(phase*2+i*2),6);return <g key={i} transform={`translate(${x} ${y})`} opacity={a} fill={color('#e0edff')}><path d="M0-12 2-2 12 0 2 2 0 12-2 2-12 0-2-2Z"/><circle r="8" opacity=".35" filter={lightweight?undefined:"url(#night-glow)"}/></g>;})}
- {children}</svg>;
+ {children}</svg></Backdrop>;
 }
 export function Nocturne(props:BirthdayInput){return <NocturnePalette palette={props.nocturnePalette} customColor={props.nocturneColor}><NocturneScene {...props}/></NocturnePalette>;}
 function NocturneScene(props:BirthdayInput){

@@ -1,3 +1,4 @@
+import {Backdrop} from './Backdrop';
 import {useEffect,useState,type CSSProperties} from 'react';
 import {flushSync} from 'react-dom';
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,useDelayRender} from 'remotion';
@@ -84,7 +85,7 @@ export function FestiveBackdrop({kind,frame,total}:{kind:FestiveKind;frame:numbe
  const heartPulse=(i:number)=>1+.065*Math.pow(Math.max(0,Math.sin(phase*pulseTurns+i*1.7)),18);
  const heartEntry=(i:number)=>reveal(frame,total,.12*(i%8),2.8);
  const hearts=[{x:180,y:405,s:2.05,a:-15},{x:1720,y:500,s:1.8,a:14},{x:1585,y:115,s:.72,a:16},{x:435,y:930,s:.76,a:-12},{x:1470,y:955,s:.63,a:12},{x:540,y:115,s:.42,a:8},{x:1270,y:100,s:.34,a:-8},{x:80,y:850,s:.47,a:15}];
- return <svg data-client-raster={client?kind:undefined} width={1920*scale} height={1080*scale} viewBox="0 0 1920 1080" style={{position:'absolute',inset:0,transform:scale===1?undefined:`scale(${1/scale})`,transformOrigin:'top left'}} aria-hidden="true">
+ return <Backdrop><svg data-client-raster={client?kind:undefined} width={1920*scale} height={1080*scale} viewBox="0 0 1920 1080" style={{position:'absolute',inset:0,transform:scale===1?undefined:`scale(${1/scale})`,transformOrigin:'top left'}} aria-hidden="true">
   <FestiveWash kind={kind} phase={phase} palette={{...palette,colors:palette.washes}}/>
   <g opacity={visibility}>
    {kind==='fireworks'?<>
@@ -95,7 +96,7 @@ export function FestiveBackdrop({kind,frame,total}:{kind:FestiveKind;frame:numbe
     {Array.from({length:16},(_,i)=>{const x=70+festiveSeed(i+800)*1780,y=100+festiveSeed(i+1000)*880;return <g key={i} transform={`translate(${x+Math.sin(phase+i)*9} ${y+Math.cos(phase+i)*14+(1-heartEntry(i+8))*(1300-y)}) scale(${(.09+festiveSeed(i+500)*.1)*heartPulse(i+8)})`} opacity={.15+festiveSeed(i+99)*.16}><path d={HEART_PATH} fill={palette.face}/></g>;})}
    </>}
   </g>
- </svg>;
+ </svg></Backdrop>;
 }
 
 function FestiveAge({age,kind}:{age:number;kind:FestiveKind}){

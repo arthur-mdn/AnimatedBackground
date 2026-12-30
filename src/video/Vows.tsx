@@ -1,3 +1,4 @@
+import {Backdrop} from './Backdrop';
 import {useEffect,useState} from 'react';
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,useDelayRender} from 'remotion';
 import type {BirthdayInput} from '../shared/config';
@@ -75,7 +76,7 @@ function Envelope({phase}:{phase:number}){
  const pocket=`M380 1100 L${TIP.x} ${TIP.y+18} L1480 1100`;
  const shade=mixColors(palette.fold,palette.text,.035),twine=palette.twine,twineDark=mixColors(twine,palette.text,.35);
  const grain=random(7),specks=Array.from({length:90},()=>[grain()*240,grain()*240,.4+grain()*.9,grain()<.5]);
- return <svg data-client-raster={clientRendering?'vows':undefined} viewBox="0 0 1920 1080" width="100%" height="100%" style={{position:'absolute',inset:0}} aria-hidden="true">
+ return <Backdrop><svg data-client-raster={clientRendering?'vows':undefined} viewBox="0 0 1920 1080" width="100%" height="100%" style={{position:'absolute',inset:0}} aria-hidden="true">
   <defs>
    <linearGradient id="vows-body" x1="0" y1="0" x2="0" y2="1"><stop stopColor={shade}/><stop offset="1" stopColor={palette.fold}/></linearGradient>
    <linearGradient id="vows-pocket" x1="0" y1="0" x2="0" y2="1"><stop stopColor={mixColors(palette.fold,palette.paper,.55)}/><stop offset="1" stopColor={palette.paper}/></linearGradient>
@@ -110,7 +111,7 @@ function Envelope({phase}:{phase:number}){
   <Foliage phase={phase} lightweight={lightweight}/>
   <rect width="1920" height="1080" fill="url(#vows-sun)"/>
   <rect width="1920" height="1080" fill="url(#vows-vignette)"/>
- </svg>;
+ </svg></Backdrop>;
 }
 
 export function Vows(props:BirthdayInput){

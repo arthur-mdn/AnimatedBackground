@@ -32,17 +32,23 @@ async function loadFonts(){
  ]);
 }
 function prepareFonts(){return fonts??=loadFonts().catch(error=>{fonts=undefined;throw error;});}
-async function inlineTexture(path:string,signal:AbortSignal){
- const response=await fetch(staticFile(path.replace('.png','-client.webp')),{signal});if(!response.ok)throw Error('Texture indisponible.');
+async function inlineAsset(path:string,signal:AbortSignal){
+ const response=await fetch(staticFile(path),{signal});if(!response.ok)throw Error('Ressource indisponible.');
  const blob=await response.blob();
- return new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(Error('Texture illisible.'));reader.readAsDataURL(blob);});
+ return new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(Error('Ressource illisible.'));reader.readAsDataURL(blob);});
 }
 export async function exportOnClient(input:BirthdayInput,signal:AbortSignal,onProgress:(progress:RenderMediaOnWebProgress)=>void):Promise<LocalExport>{
  const started=performance.now(),webkit=needsLightweightPreview(navigator.userAgent),rasterScale=webkit?.5:1;
  const [{renderMediaOnWeb,renderStillOnWeb},{ClientComposition,Foreground}]=await Promise.all([import('@remotion/web-renderer'),import('./ClientComposition'),prepareFonts()]);
  signal.throwIfAborted();
  const images:Record<string,string>={};
- if(input.templateId==='rose-poudre')await Promise.all([23,47,11,31].map(async seed=>{const path=`textures/ink-noise-${seed}.png`;images[path]=await inlineTexture(path,signal);}));
+ if(input.templateId==='rose-poudre')await Promise.all([23,47,11,31].map(async seed=>{
+  images[`textures/ink-noise-${seed}.png`]=await inlineAsset(`textures/ink-noise-${seed}-client.webp`,signal);
+ }));
+ if(input.templateId==='bleu-minuit'&&!webkit){
+  const path='fonts/alex-brush-latin-400-normal.woff2';
+  images[path]=await inlineAsset(path,signal);
+ }
  signal.throwIfAborted();
  // The centre of the loop has a static foreground: rasterise it once, at full resolution.
  const hold=await renderStillOnWeb({composition:{id:'ForegroundHold',component:Foreground,defaultProps:input,...VIDEO,durationInFrames:input.durationSeconds*VIDEO.fps},inputProps:input,frame:270,signal,licenseKey:'free-license'});

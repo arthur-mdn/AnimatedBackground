@@ -1,3 +1,4 @@
+import {Backdrop} from './Backdrop';
 import {useEffect,useState,type CSSProperties} from 'react';
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,useDelayRender} from 'remotion';
 import type {BirthdayInput} from '../shared/config';
@@ -69,14 +70,14 @@ function ChildhoodBackdrop({frame,total}:{frame:number;total:number}){
   {restX:1710,restY:840,scale:.62,color:palette.balloon[0],string:54,delay:.55,floatHz:.88,floatAmp:13,swayHz:1.22,swayAmp:3.5,driftHz:1.18,driftAmp:5,phase:2.1},
  ];
  const balloons=[...left,...right];
- return <svg data-client-raster={clientRendering?'childhood':undefined} viewBox="0 0 1920 1080" width="100%" height="100%" style={{position:'absolute',inset:0,overflow:'visible'}} aria-hidden="true">
+ return <Backdrop><svg data-client-raster={clientRendering?'childhood':undefined} viewBox="0 0 1920 1080" width="100%" height="100%" style={{position:'absolute',inset:0,overflow:'visible'}} aria-hidden="true">
   <FestiveWash kind="hearts" idPrefix="childhood" phase={phaseClock(frame,total)} palette={{colors:[palette.soft,...palette.balloon],paper:palette.background,background:palette.paper,grain:palette.ink}}/>
   <Garland palette={palette}/>
   {balloons.map((b,i)=>{
    const clock=phaseClock(frame,total);
    return <Balloon key={i} x={b.restX+Math.sin(clock*b.driftHz+b.phase)*b.driftAmp} y={balloonY(frame,total,b)} color={b.color} scale={b.scale} sway={Math.sin(clock*b.swayHz+b.phase*1.3)*b.swayAmp} stringLength={b.string}/>;
   })}
- </svg>;
+ </svg></Backdrop>;
 }
 
 function ChildhoodAge({age}:{age:number}){
