@@ -9,3 +9,8 @@ export function RingIcon(){return <svg viewBox="0 0 24 24" width="16" height="16
 export function VideoIcon(){return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4l3 5m3-5 3 5"/><path d="m10 12 5 3-5 3v-6Z" fill="currentColor" stroke="none"/></svg>;}
 export function DownloadIcon(){return <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>;}
 export function SpinnerIcon(){return <svg className="spinner" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" opacity=".22"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>;}
+export function FireworksIcon(){
+ return <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <path d="M12 21V12m-2.5.5Q6 10 3 15m11.5-2.5Q18 10 21 15M10 9Q9 5 5 5m9 4q1-4 5-4M12 6V2M2 9h1m18 0h1M6.5 16l-1 2m12-2 1 2"/>
+ </svg>;
+}

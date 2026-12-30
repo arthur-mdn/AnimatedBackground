@@ -1,5 +1,5 @@
 import {Backdrop} from './Backdrop';
-import {useEffect,useState,type CSSProperties} from 'react';
+import {useEffect,useState,type ReactNode,type CSSProperties} from 'react';
 import {flushSync} from 'react-dom';
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,useDelayRender} from 'remotion';
 import type {BirthdayInput} from '../shared/config';
@@ -41,6 +41,7 @@ export function FestiveWash({kind,phase=0,palette,idPrefix=kind}:{kind:FestiveKi
 export function Firework({x,y,radius,progress,seed=0,compact=false}:{x:number;y:number;radius:number;progress:number;seed?:number;compact?:boolean}){
  const palette=useFestivePalette();
  const growth=smooth(progress/.46),visibility=smooth(progress/.025)*(1-smooth((progress-.32)/.46));
+ if(visibility===0)return null;
  const count=compact?28:74,weight=compact?.17:1;
  const rays=Array.from({length:count},(_,i)=>{
   const angle=i/count*Math.PI*2+festiveSeed(i+seed)*.028,length=radius*(.62+festiveSeed(i+seed+200)*.38)*growth;
@@ -78,7 +79,7 @@ export function festiveBurstProgress(frame:number,total:number,offset:number){
  const turns=Math.max(1,Math.round((total-1)/30/6));
  return ((frame/Math.max(1,total-1)*turns+offset)%1+1)%1;
 }
-export function FestiveBackdrop({kind,frame,total}:{kind:FestiveKind;frame:number;total:number}){
+export function FestiveBackdrop({kind,frame,total,fireworks}:{kind:FestiveKind;frame:number;total:number;fireworks?:ReactNode}){
  const palette=useFestivePalette();
  const client=useClientRendering(),scale=useClientRasterScale(),phase=cycle(frame,total),visibility=reveal(frame,total,0,2);
  const pulseTurns=Math.max(1,Math.round((total-1)/30/8));
@@ -89,7 +90,7 @@ export function FestiveBackdrop({kind,frame,total}:{kind:FestiveKind;frame:numbe
   <FestiveWash kind={kind} phase={phase} palette={{...palette,colors:palette.washes}}/>
   <g opacity={visibility}>
    {kind==='fireworks'?<>
-    {[{x:200,y:440,r:345,o:.15},{x:1730,y:510,r:345,o:.62},{x:510,y:100,r:110,o:.4},{x:1430,y:175,r:125,o:.85},{x:1380,y:920,r:100,o:.25}].map((burst,i)=><Firework key={i} x={burst.x} y={burst.y} radius={burst.r} progress={festiveBurstProgress(frame,total,burst.o)} seed={i*113}/>)}
+    {fireworks??[{x:200,y:440,r:345,o:.15},{x:1730,y:510,r:345,o:.62},{x:510,y:100,r:110,o:.4},{x:1430,y:175,r:125,o:.85},{x:1380,y:920,r:100,o:.25}].map((burst,i)=><Firework key={i} x={burst.x} y={burst.y} radius={burst.r} progress={festiveBurstProgress(frame,total,burst.o)} seed={i*113}/>)}
     {Array.from({length:48},(_,i)=>{const x=festiveSeed(i+1240)*1920,y=festiveSeed(i+1430)*1080,glow=Math.pow(.5+.5*Math.sin(phase*3+i*2.4),8);return <g key={i} transform={`translate(${x} ${y})`} opacity={.1+glow*.65} fill={palette.face}><circle r={1.2+glow*1.8}/>{i%7===0&&<path d="M0-8 1.2-1.2 8 0 1.2 1.2 0 8-1.2 1.2-8 0-1.2-1.2Z"/>}</g>;})}
    </>:<>
     {hearts.map((heart,i)=>{const entry=heartEntry(i);return <WatercolorHeart key={i} index={i} x={heart.x+Math.sin(phase+i)*10} y={heart.y+Math.cos(phase*2+i)*14+(1-entry)*(1250-heart.y+heart.s*110)} scale={heart.s*(1+Math.sin(phase*2+i)*.01)*heartPulse(i)} angle={heart.a+Math.sin(phase+i)*3} opacity={(i<2?.84:.4)*entry} />;})}

@@ -12,11 +12,13 @@ import {GlitterAge} from './GlitterAge';
 import {Nocturne} from './Nocturne';
 import {Wedding} from './Wedding';
 import {Festive} from './Festive';
+import {NewYear} from './NewYear';
 import {Childhood} from './Childhood';
 import {Vows} from './Vows';
 import {CelebrationOrnament} from './CelebrationOrnament';
 import {WatercolorPalette,useWatercolorColor} from './WatercolorPalette';
 export function Birthday(props:BirthdayInput){
+ if(props.templateId==='minuit')return <NewYear {...props}/>;
  if(props.templateId==='jardin-mariage')return <Wedding {...props}/>;
  if(props.templateId==='sceau-voeux')return <Vows {...props}/>;
  if(props.templateId==='bleu-minuit')return <Nocturne {...props}/>;

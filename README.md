@@ -2,11 +2,11 @@
 
 **Des vidéos personnalisées pour habiller vos événements sur grand écran.**
 
-Créez gratuitement un fond animé pour un mariage ou un anniversaire : choisissez une ambiance, personnalisez les textes et les couleurs, puis téléchargez votre vidéo. Diffusez-la en boucle sur un écran ou un vidéoprojecteur pour accompagner votre événement.
+Créez gratuitement un fond animé pour un anniversaire, un mariage ou le Nouvel An. Choisissez une ambiance, personnalisez les textes et les couleurs, puis téléchargez votre vidéo. Diffusez-la en boucle sur un écran ou un vidéoprojecteur pour accompagner votre événement.
 
 [Créer une vidéo](https://animatedbackground.privateevents.fr/) · [Code source](https://github.com/arthur-mdn/AnimatedBackground)
 
-## Sept modèles pour les anniversaires et les mariages
+## Huit modèles pour les anniversaires, les mariages et le Nouvel An
 
 | Modèle | Ambiance | Personnalisation |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Créez gratuitement un fond animé pour un mariage ou un anniversaire : choisiss
 | **Tendresse** | Cœurs aquarellés roses flottants, papier pastel et âge nacré. | Prénom, âge, deux lignes de message et quatre palettes. |
 | **Jardin** | Feuillage animé, colombe et prénoms qui se dessinent. | Deux prénoms, ordre d’affichage inversable, date, phrase facultative et six palettes claires. |
 | **Vœux** | Enveloppe animée et cachet de cire. | Deux prénoms, ordre d’affichage, date, phrase facultative et palettes. |
+| **Minuit** | Vœux manuscrits, année métallisée et feux d’artifice. | Année, message facultatif et quatre palettes. |
 
 L’aperçu animé permet de vérifier votre composition avant l’export. La durée est de **45 secondes par défaut**, ajustable de **30 secondes à 3 minutes**. L’entrée et la sortie sont conçues pour une lecture en boucle.
 
