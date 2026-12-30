@@ -2,7 +2,7 @@ import {createContext,useContext,type ReactNode} from 'react';
 import {getRemotionEnvironment} from 'remotion';
 
 // Safari on macOS and all iOS browsers use WebKit. Other desktop engines keep
-// the full live composition; server exports always ignore this preview setting.
+// the full live composition. This setting only applies to the preview.
 export function needsLightweightPreview(userAgent:string){
  return /AppleWebKit\//.test(userAgent)&&(!/(?:Chrome|Chromium|Edg|OPR|SamsungBrowser)\//.test(userAgent)||/iP(?:hone|ad|od)/.test(userAgent));
 }

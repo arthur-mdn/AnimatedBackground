@@ -1,11 +1,14 @@
-FROM node:26-bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends chromium ffmpeg ca-certificates fonts-dejavu-core fonts-noto-core && rm -rf /var/lib/apt/lists/*
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build && node --import tsx scripts/build-video.mjs && mkdir -p /app/output && chown -R node:node /app
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=3001 CHROME_PATH=/usr/bin/chromium OUTPUT_DIR=/app/output RENDER_BUNDLE_DIR=/app/dist/video
-USER node
-EXPOSE 3001
-CMD ["npm", "start"]
+RUN npm run build
+
+FROM nginx:stable-alpine
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY --from=build /app/dist/ /app/
+USER nginx
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --start-period=5s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
+ENTRYPOINT ["nginx", "-g", "daemon off;"]

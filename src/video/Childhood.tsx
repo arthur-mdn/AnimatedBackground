@@ -3,8 +3,7 @@ import {AbsoluteFill,useCurrentFrame,useVideoConfig,useDelayRender} from 'remoti
 import type {BirthdayInput} from '../shared/config';
 import {APPEARANCE,smooth} from './timing';
 import {fadeUp} from './textMotion';
-import {useRenderLayer} from './RenderLayer';
-import {HeldForeground,useClientRendering} from './ClientRendering';
+import {useForegroundOnly,HeldForeground,useClientRendering} from './ClientRendering';
 import {Fonts} from './Fonts';
 import {FestiveWash} from './Festive';
 import {HandwrittenText} from './HandwrittenText';
@@ -96,7 +95,7 @@ export function Childhood(props:BirthdayInput){
 
 function ChildhoodScene(props:BirthdayInput){
  const {delayRender,continueRender}=useDelayRender();
- const layer=useRenderLayer(),palette=useChildhoodPalette();
+ const foregroundOnly=useForegroundOnly(),palette=useChildhoodPalette();
  const frame=useCurrentFrame(),{durationInFrames:total}=useVideoConfig();
  const [handle]=useState(()=>delayRender('Chargement des polices Enfance'));
  useEffect(()=>{Promise.all([document.fonts.load('210px Celebration'),document.fonts.load('126px Celebration'),document.fonts.load('700 320px Portrait')]).then(()=>continueRender(handle)).catch(()=>continueRender(handle));},[handle]);
@@ -104,10 +103,10 @@ function ChildhoodScene(props:BirthdayInput){
  const nameSize=Math.min(210,2400/Math.max(8,Array.from(props.firstName).length));
  const line1=props.messageLine1.trim(),line2=props.messageLine2.trim();
  const messageBottom=line1&&line2?330:line1||line2?290:210,nameTop=800,ageTop=(messageBottom+nameTop-340)/2+55;
- return <AbsoluteFill style={{background:layer==='foreground'?'transparent':palette.background,color:palette.ink,overflow:'hidden'}}>
+ return <AbsoluteFill style={{background:foregroundOnly?'transparent':palette.background,color:palette.ink,overflow:'hidden'}}>
   <Fonts/>
-  {layer!=='foreground'&&<ChildhoodBackdrop frame={frame} total={total}/>}
-  {layer!=='background'&&<HeldForeground>
+  {!foregroundOnly&&<ChildhoodBackdrop frame={frame} total={total}/>}
+  <HeldForeground>
    {line1&&<div style={{position:'absolute',top:line2?140:200,left:120,right:120,textAlign:'center',color:palette.ink,...style(APPEARANCE.line1.start,APPEARANCE.line1.fade)}}>
     <TypingText text={line1.toLocaleUpperCase('fr-FR')} fontSize={68} fontFamily="Arial, Helvetica, sans-serif" fontWeight={500} letterSpacing={10} singleLine maxWidth={1500} frame={frame} total={total} start={APPEARANCE.line1.start} length={APPEARANCE.line1.writing}/>
    </div>}
@@ -118,6 +117,6 @@ function ChildhoodScene(props:BirthdayInput){
    <div style={{position:'absolute',top:nameTop,left:120,right:120,textAlign:'center'}}>
     <HandwrittenText text={props.firstName} fontFamily="Celebration" fill={palette.ink} textStrokeWidth={.5} fontSize={nameSize} maxWidth={1500} frame={frame} total={total} start={APPEARANCE.firstName.start} length={APPEARANCE.firstName.writing}/>
    </div>
-  </HeldForeground>}
+  </HeldForeground>
  </AbsoluteFill>;
 }

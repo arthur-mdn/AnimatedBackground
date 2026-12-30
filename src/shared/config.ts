@@ -60,6 +60,3 @@ export function filename(p:BirthdayInput){
  if(isWeddingTemplate(p.templateId))return `mariage_${weddingNames(p).map(safeName).join('-')}_${p.weddingDate}_${p.durationSeconds}s.mp4`;
  return `anniversaire_${safeName(p.firstName)}_${p.age}ans_${birthdaySlug[p.templateId]??p.templateId}_${p.durationSeconds}s.mp4`;
 }
-
-export type Job={id:string;status:'preparing'|'rendering'|'verifying'|'done'|'cancelling'|'cancelled'|'error';progress:number;startedAt:number;filename:string;renderStage?:'background'|'personalization'|'assembly';cachedBackground?:boolean;cachedExport?:boolean;renderedFrames?:number;totalFrames?:number;estimatedRemainingSeconds?:number|null;updatedAt?:number;finishedAt?:number;error?:string};
-export const isActive=(job:Job)=>['preparing','rendering','verifying','cancelling'].includes(job.status);

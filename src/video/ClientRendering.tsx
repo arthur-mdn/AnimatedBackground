@@ -1,6 +1,12 @@
 import {createContext,useContext,type ReactNode} from 'react';
 import {Img,staticFile,useCurrentFrame,useVideoConfig} from 'remotion';
 
+const ForegroundContext=createContext(false);
+export const useForegroundOnly=()=>useContext(ForegroundContext);
+export function ForegroundOnly({children}:{children:ReactNode}){
+ return <ForegroundContext.Provider value={true}>{children}</ForegroundContext.Provider>;
+}
+
 type ClientAssets={images:Record<string,string>;holdSrc?:string;rasterScale?:number};
 const Context=createContext<ClientAssets|null>(null);
 export function ClientRendering({assets,children}:{assets:ClientAssets;children:ReactNode}){return <Context.Provider value={assets}>{children}</Context.Provider>;}

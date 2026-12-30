@@ -2,8 +2,7 @@ import {useEffect,useState,type CSSProperties} from 'react';
 import {flushSync} from 'react-dom';
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,useDelayRender} from 'remotion';
 import type {BirthdayInput} from '../shared/config';
-import {useRenderLayer} from './RenderLayer';
-import {HeldForeground,useClientRendering,useClientRasterScale} from './ClientRendering';
+import {useForegroundOnly,HeldForeground,useClientRendering,useClientRasterScale} from './ClientRendering';
 import {Fonts} from './Fonts';
 import {FestivePalette,useFestivePalette} from './FestivePalette';
 import {HandwrittenText} from './HandwrittenText';
@@ -121,19 +120,19 @@ export function Festive(props:BirthdayInput){
 function FestiveScene(props:BirthdayInput){
  const palette=useFestivePalette();
  const kind:FestiveKind=props.templateId==='feux-artifice'?'fireworks':'hearts';
- const frame=useCurrentFrame(),{durationInFrames:total}=useVideoConfig(),layer=useRenderLayer();
+ const frame=useCurrentFrame(),{durationInFrames:total}=useVideoConfig(),foregroundOnly=useForegroundOnly();
  const {delayRender,continueRender,cancelRender}=useDelayRender();
  const [handle]=useState(()=>delayRender('Chargement des polices du modèle'));
  useEffect(()=>{Promise.all([document.fonts.load('700 365px Portrait'),document.fonts.load('175px Celebration')]).then(()=>continueRender(handle)).catch(cancelRender);return()=>continueRender(handle);},[handle]);
  const line1=props.messageLine1.trim(),line2=props.messageLine2.trim(),ink=palette.ink;
  const motion=(start:number,length:number):CSSProperties=>fadeUp(frame,total,start,length,length,12);
- return <AbsoluteFill style={{background:layer==='foreground'?'transparent':palette.background,color:ink,overflow:'hidden'}}>
-  <Fonts/>{layer!=='foreground'&&<FestiveBackdrop kind={kind} frame={frame} total={total}/>}
-  {layer!=='background'&&<HeldForeground>
+ return <AbsoluteFill style={{background:foregroundOnly?'transparent':palette.background,color:ink,overflow:'hidden'}}>
+  <Fonts/>{!foregroundOnly&&<FestiveBackdrop kind={kind} frame={frame} total={total}/>}
+  <HeldForeground>
    {line1&&<div style={{position:'absolute',top:line2?123:190,left:250,right:250,textAlign:'center',...motion(APPEARANCE.line1.start,APPEARANCE.line1.fade)}}><TypingText text={line1.toLocaleUpperCase('fr-FR')} fontSize={64} fontFamily="Arial, Helvetica, sans-serif" fontWeight={400} letterSpacing={10} singleLine maxWidth={1300} frame={frame} total={total} start={APPEARANCE.line1.start} length={APPEARANCE.line1.writing}/></div>}
    {line2&&<div style={{position:'absolute',top:line1?188:145,left:240,right:240,textAlign:'center'}}><HandwrittenText text={line2} fontFamily="Celebration" fill={ink} fontSize={175} maxWidth={1370} frame={frame} total={total} start={APPEARANCE.line2.start} length={APPEARANCE.line2.writing}/></div>}
    <div style={{position:'absolute',top:369,left:0,right:0,...motion(APPEARANCE.age.start,APPEARANCE.age.fade)}}><FestiveAge age={props.age} kind={kind}/></div>
    <div style={{position:'absolute',top:800,left:220,right:220,textAlign:'center'}}><HandwrittenText text={props.firstName} fontFamily="Celebration" fill={ink} textStrokeWidth={.45} fontSize={Math.min(180,2400/Math.max(10,Array.from(props.firstName).length))} maxWidth={1400} frame={frame} total={total} start={APPEARANCE.firstName.start} length={APPEARANCE.firstName.writing}/></div>
-  </HeldForeground>}
+  </HeldForeground>
  </AbsoluteFill>;
 }

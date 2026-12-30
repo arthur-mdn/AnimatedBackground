@@ -3,13 +3,12 @@ import {AbsoluteFill,useCurrentFrame,useVideoConfig,useDelayRender} from 'remoti
 import type {BirthdayInput} from '../shared/config';
 import {weddingNames,formatWeddingDate} from '../shared/wedding';
 import {mixColors} from '../shared/color';
-import {HeldForeground,useClientRendering} from './ClientRendering';
+import {useForegroundOnly,HeldForeground,useClientRendering} from './ClientRendering';
 import {Fonts} from './Fonts';
 import {TypingText} from './TypingText';
 import {HandwrittenText} from './HandwrittenText';
 import {WEDDING_WRITING} from './handwriting';
 import {cycle,reveal} from './timing';
-import {useRenderLayer} from './RenderLayer';
 import {fadeUp} from './textMotion';
 import {VowsPaletteProvider,useVowsPalette} from './VowsPalette';
 import {useLightweightPreview} from './PreviewPerformance';
@@ -120,7 +119,7 @@ export function Vows(props:BirthdayInput){
 
 function VowsScene(props:BirthdayInput){
  const {delayRender,continueRender}=useDelayRender();
- const layer=useRenderLayer(),palette=useVowsPalette();
+ const foregroundOnly=useForegroundOnly(),palette=useVowsPalette();
  const frame=useCurrentFrame(),{durationInFrames:total,fps}=useVideoConfig();
  const swayCycles=Math.max(1,Math.round(total/fps/6)),phase=cycle(frame,total)*swayCycles;
  const [handle]=useState(()=>delayRender('Chargement des polices Vœux'));
@@ -128,10 +127,10 @@ function VowsScene(props:BirthdayInput){
  const names=weddingNames(props).map(name=>name.trim()||'Prénom');
  const appear=(start:number)=>fadeUp(frame,total,start,2.4,2.8);
  const message=props.weddingMessage.trim(),layout=message?LAYOUT.message:LAYOUT.plain;
- return <AbsoluteFill style={{background:layer==='foreground'?'transparent':palette.paper,color:palette.text,overflow:'hidden'}}>
+ return <AbsoluteFill style={{background:foregroundOnly?'transparent':palette.paper,color:palette.text,overflow:'hidden'}}>
   <Fonts/>
-  {layer!=='foreground'&&<Envelope phase={phase}/>}
-  {layer!=='background'&&<HeldForeground>
+  {!foregroundOnly&&<Envelope phase={phase}/>}
+  <HeldForeground>
    {message&&<div style={{position:'absolute',left:360,right:360,top:layout.message,textAlign:'center',color:palette.muted,...appear(0)}}>
     <TypingText text={message} fontSize={42} fontFamily="Invitation, Georgia, serif" singleLine maxWidth={1100} frame={frame} total={total} start={0} length={1.1}/>
    </div>}
@@ -150,6 +149,6 @@ function VowsScene(props:BirthdayInput){
    <svg viewBox="0 0 1920 1080" width="1920" height="1080" style={{position:'absolute',inset:0,overflow:'visible'}} aria-hidden="true">
     <WaxSeal x={SEAL.x} y={SEAL.y} radius={SEAL.radius} progress={reveal(frame,total,SEAL.start,SEAL.length)}/>
    </svg>
-  </HeldForeground>}
+  </HeldForeground>
  </AbsoluteFill>;
 }
